@@ -4,7 +4,7 @@ A DSH plugin that exposes **Claude Code CLI** and **Codex CLI** as native DSH ba
 
 `start` / `resume` return immediately. When a job finishes, DSH delivers the result through its built-in background-job notification path. No user message is injected into the conversation. The session can be resumed later with its native session id.
 
-> Version 0.3.1 · MIT · Node ESM host + bundled Python 3 helpers (standard library only).
+> Version 0.3.2 · MIT · Node ESM host + bundled Python 3 helpers (standard library only).
 
 ## Features
 
@@ -15,6 +15,7 @@ A DSH plugin that exposes **Claude Code CLI** and **Codex CLI** as native DSH ba
 - Default total timeout of 1800 seconds, overridable per job.
 - Reliable process identity checks and stop semantics, recoverable file locks, stale-state refresh, and safe pruning.
 - Configurable allowed project roots.
+- Works in non-Git project directories: `codex exec` is started with `--skip-git-repo-check` (sandbox and approval policy unchanged).
 
 ## Requirements
 

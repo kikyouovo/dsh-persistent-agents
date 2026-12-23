@@ -1,4 +1,4 @@
-// 0.3.1 插件侧回归：allowedProjectRoots 权限边界、默认超时说明、启动前失败文案、
+// 0.3.2 插件侧回归：allowedProjectRoots 权限边界、默认超时说明、启动前失败文案、
 // 以及 done 结算只信任 Python 真实终态（取消后不伪 killed）。
 // 运行：node tests/plugin_hardening.mjs
 import assert from 'node:assert/strict'
@@ -172,4 +172,4 @@ try {
   } catch { /* Windows 句柄未释放时忽略 */ }
 }
 
-console.log(`\n${passed} 组 0.3.1 插件加固回归通过${process.exitCode ? '，有失败' : ''}`)
+console.log(`\n${passed} 组 0.3.2 插件加固回归通过${process.exitCode ? '，有失败' : ''}`)

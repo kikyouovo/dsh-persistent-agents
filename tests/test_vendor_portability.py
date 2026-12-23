@@ -57,6 +57,27 @@ class VendorPortabilityTest(unittest.TestCase):
         self.assertEqual(Path(done.stdout.strip()),
                          (self.root / ".team" / "codex_sessions").resolve())
 
+    def test_codex_exec_allows_non_git_directories(self):
+        # Codex 默认要求工作目录在 Git 仓库里；两种模式都必须显式跳过该检查。
+        script = VENDOR / "codex_session.py"
+        code = (
+            "import importlib.util; "
+            f"spec = importlib.util.spec_from_file_location('cx', r'{script}'); "
+            "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); "
+            "new = m.build_exec_command('codex', 'workdir', 'new', None, 'hi', 'last.txt'); "
+            "resume = m.build_exec_command('codex', 'workdir', 'resume', 'thread-1234', 'hi', 'last.txt'); "
+            "assert '--skip-git-repo-check' in new, new; "
+            "assert '--skip-git-repo-check' in resume, resume; "
+            "assert 'resume' in resume and 'thread-1234' in resume, resume; "
+            "assert new[-1] == 'hi' and resume[-1] == 'hi'; "
+            "print('OK')"
+        )
+        env = dict(os.environ, PERSISTENT_AGENT_PROJECT_ROOT=str(self.root))
+        done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True,
+                              env=env, timeout=60)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("OK", done.stdout)
+
     def test_help_keeps_original_cli(self):
         claude = run_vendor(VENDOR / "claude_session.py", ["new", "--help"]).stdout.decode("utf-8")
         for token in ("--prompt-file", "--scope-paths", "--permission-mode",

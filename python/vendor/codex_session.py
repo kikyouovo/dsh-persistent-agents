@@ -10,10 +10,12 @@
     status <thread_id>
 
 要点：
-- 首轮：codex -C <cwd> -a never -s workspace-write -c approval_policy="never" exec --json
-         -o <last_message.txt> "<prompt>"
+- 首轮：codex -C <cwd> -a never -s workspace-write -c approval_policy="never" exec
+         --skip-git-repo-check --json -o <last_message.txt> "<prompt>"
 - 续聊：codex -C <cwd> -a never -s workspace-write -c approval_policy="never"
-         exec resume --json -o <last_message.txt> <thread_id> "<prompt>"
+         exec resume --skip-git-repo-check --json -o <last_message.txt> <thread_id> "<prompt>"
+- --skip-git-repo-check：项目目录不是 Git 仓库时 Codex 默认拒绝运行，这里显式允许；
+  沙箱与审批策略不变。
 - thread id 只能从首轮的 thread.started 事件捕获；resume 沿用同一个 id。
 - 最终回复以 -o 文件为准；stdout JSONL 原文存日志。
 - 会话数据在 <项目根>/.team/codex_sessions/；同一会话运行中用文件锁串行。
@@ -521,6 +523,23 @@ def run_process(command, cwd, deadline, max_tool_calls, state):
 
 # ---------------------------------------------------------------- 运行一次
 
+def build_exec_command(codex, cwd, mode, session_id, prompt, last_message):
+    """构造 codex exec 命令。
+
+    --skip-git-repo-check 让 Codex 在非 Git 项目目录也能运行；沙箱
+    （workspace-write）与审批策略（never）保持不变。
+    """
+    command = [str(codex), "-C", str(cwd), "-a", "never", "-s", "workspace-write",
+               "-c", 'approval_policy="never"', "exec"]
+    if mode == "resume":
+        command.append("resume")
+    command += ["--skip-git-repo-check", "--json", "-o", str(last_message)]
+    if mode == "resume":
+        command.append(session_id)
+    command.append(prompt)
+    return command
+
+
 def run_session(mode, session_id, prompt, cwd, deadline, max_tool_calls):
     started = time.monotonic()
     paths = session_paths(session_id)
@@ -543,13 +562,7 @@ def run_session(mode, session_id, prompt, cwd, deadline, max_tool_calls):
         stderr_path = run_dir / f"{stamp}-{uuid.uuid4().hex[:6]}.stderr.log"
         last_message = run_dir / f"{stamp}-{uuid.uuid4().hex[:6]}.last_message.txt"
 
-        base = [str(codex), "-C", str(cwd), "-a", "never", "-s", "workspace-write",
-                "-c", 'approval_policy="never"']
-        if mode == "new":
-            command = base + ["exec", "--json", "-o", str(last_message), prompt]
-        else:
-            command = base + ["exec", "resume", "--json", "-o", str(last_message),
-                              session_id, prompt]
+        command = build_exec_command(codex, cwd, mode, session_id, prompt, last_message)
 
         state = StreamState()
         if mode == "resume":
