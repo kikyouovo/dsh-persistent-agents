@@ -136,6 +136,40 @@ try {
     assert.equal(jobs.kills.length, 2, '第二次仍走 ctx.jobs.kill，由它返回 already-finished')
   })
 
+  await test('续聊成功后清理同一会话上一轮已结束的原生作业记录（保留 .team 结果）', async () => {
+    process.env.FAKE_WRAPPER_SLEEP = '0.2'
+    process.env.FAKE_WRAPPER_BEHAVIOR = 'ok'
+    const { project, call, jobs } = newEnv('cleanup')
+    const first = nativeId(await call('agent_session_start',
+      { provider: 'claude', project_root: project, prompt: '第一轮' }, EXEC))
+    await jobs.records[0].donePromise
+    // 刷新 job.json，确保上一轮已记录 session_id 与终态。
+    await call('agent_session_status', { project_root: project, job_id: first }, EXEC)
+    const second = nativeId(await call('agent_session_resume',
+      { provider: 'claude', project_root: project, session_id: 'fake-new-0001', prompt: '第二轮' }, EXEC))
+    assert.notEqual(second, first)
+    assert.deepEqual(jobs.removals.map((one) => one.id), [first])
+    assert.equal(jobs.removals[0].caller, 'native-session-1')
+    assert.ok(jobs.records.find((one) => one.id === second && !one.removed), '新作业不能被清理')
+    await jobs.records[1].donePromise
+  })
+
+  await test('续聊时仍在运行的上一轮作业不会被清理', async () => {
+    process.env.FAKE_WRAPPER_SLEEP = '60'
+    process.env.FAKE_WRAPPER_BEHAVIOR = 'ok'
+    const { project, call, jobs } = newEnv('cleanup-live')
+    const first = nativeId(await call('agent_session_start',
+      { provider: 'claude', project_root: project, prompt: '慢任务' }, EXEC))
+    const second = nativeId(await call('agent_session_resume',
+      { provider: 'claude', project_root: project, session_id: 'fake-new-0001', prompt: '续聊' }, EXEC))
+    assert.notEqual(second, first)
+    assert.equal(jobs.removals.length, 0)
+    jobs.records[0].hooks.cancel('测试结束')
+    jobs.records[1].hooks.cancel('测试结束')
+    await jobs.records[0].donePromise
+    await jobs.records[1].donePromise
+  })
+
   await test('agent_session_stop 未知 id：原生错误可读透传', async () => {
     const { project, call, jobs } = newEnv('stop-unknown')
     await assert.rejects(call('agent_session_stop', { project_root: project, job_id: 'claude-unknown' }, EXEC),

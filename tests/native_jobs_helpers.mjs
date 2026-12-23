@@ -11,11 +11,13 @@ export function createFakeJobs({ jobs = () => undefined, holder = {} } = {}) {
   const specs = []
   const records = []
   const kills = []
+  const removals = []
   let seq = 0
   const api = {
     specs,
     records,
     kills,
+    removals,
     // 让测试拿到 apply() 之后被修改过的同一个对象（自引用经 holder）。
     holder,
     start(spec) {
@@ -51,6 +53,30 @@ export function createFakeJobs({ jobs = () => undefined, holder = {} } = {}) {
       records.push(record)
       jobs().set(id, record)
       return id
+    },
+    get(id, caller) {
+      const record = records.find((one) => one.id === id && !one.removed)
+      if (!record) {
+        const error = new Error(`unknown job ${id}`)
+        error.code = 'JOB_NOT_FOUND'
+        throw error
+      }
+      return { id, kind: record.spec.kind, status: record.status, owner: caller }
+    },
+    remove(id, caller) {
+      const record = records.find((one) => one.id === id && !one.removed)
+      if (!record) {
+        const error = new Error(`unknown job ${id}`)
+        error.code = 'JOB_NOT_FOUND'
+        throw error
+      }
+      if (record.status === 'running' || record.status === 'stopping') {
+        const error = new Error(`job ${id} is still live`)
+        error.code = 'JOB_NOT_SETTLED'
+        throw error
+      }
+      record.removed = true
+      removals.push({ id, caller })
     },
     kill(id, caller, reason) {
       const record = records.find((one) => one.id === id)

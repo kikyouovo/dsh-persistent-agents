@@ -4,7 +4,7 @@ A DSH plugin that exposes **Claude Code CLI** and **Codex CLI** as native DSH ba
 
 `start` / `resume` return immediately. When a job finishes, DSH delivers the result through its built-in background-job notification path. No user message is injected into the conversation. The session can be resumed later with its native session id.
 
-> Version 0.3.2 · MIT · Node ESM host + bundled Python 3 helpers (standard library only).
+> Version 0.3.3 · MIT · Node ESM host + bundled Python 3 helpers (standard library only).
 
 ## Features
 
@@ -29,7 +29,7 @@ A DSH plugin that exposes **Claude Code CLI** and **Codex CLI** as native DSH ba
 | Tool | Purpose |
 |---|---|
 | `agent_session_start` | Start a new persistent session as a native DSH background job. Returns native `job_id` and `internal_job_id`. |
-| `agent_session_resume` | Resume an existing Claude UUID or Codex thread id as a native background job. |
+| `agent_session_resume` | Resume an existing Claude UUID or Codex thread id as a native background job; earlier settled job records of that session are removed from the DSH job list. |
 | `agent_session_status` | Inspect status, provider, PID, timing, errors, and log paths. |
 | `agent_session_result` | Read the final result (running jobs report `running`); failures include a readable reason. |
 | `agent_session_list` | List known persistent sessions for a project, optionally filtered by provider. |
@@ -46,6 +46,8 @@ Main arguments:
 - `title`: optional session label.
 
 `job_id` returned by `start` / `resume` is the native DSH job id, such as `claude-<16 hex>` or `codex-<16 hex>`. The native id works with DSH `job_output`, `job_list`, and `job_kill`, as well as this plugin's status/result/stop tools. `internal_job_id` identifies the Python job directory.
+
+After a successful resume, earlier settled native job records of the same session are removed from the DSH job list (through the jobs registry's `remove`); running jobs are left untouched. Results and logs under `.team/` are kept, so older output remains on disk.
 
 ## Install from source
 
