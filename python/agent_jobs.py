@@ -43,7 +43,7 @@ import time
 import uuid
 from pathlib import Path
 
-PLUGIN_VERSION = "0.3.0"
+PLUGIN_VERSION = "0.3.1"
 PROVIDERS = ("claude", "codex")
 JOB_DIR_NAME = ".team/persistent_agent_jobs"
 JOB_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")

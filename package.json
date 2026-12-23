@@ -1,6 +1,6 @@
 {
   "name": "dsh-persistent-agents",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Claude Code / Codex CLI 持久会话的 DSH 工具：以 DSH 原生后台任务启动、完成走原生通知、取结果、续聊、停止。",
   "type": "module",
   "license": "MIT",
