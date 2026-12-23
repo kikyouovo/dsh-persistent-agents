@@ -1,0 +1,28 @@
+{
+  "manifestVersion": "0.15",
+  "id": "dsh-persistent-agents",
+  "name": "dsh-persistent-agents",
+  "version": "0.3.0",
+  "license": "MIT",
+  "facets": {
+    "host": {
+      "entry": "lib/index.js",
+      "apiVersion": "v1alpha1"
+    }
+  },
+  "permissions": [
+    {
+      "name": "dsh-persistent-agents.process.spawn",
+      "scope": "subprocess",
+      "reason": "启动本机 Claude/Codex CLI 与随包 Python 作业管理脚本。"
+    }
+  ],
+  "contributes": {
+    "x-display": [
+      {
+        "title": "dsh-persistent-agents",
+        "description": "Claude Code / Codex CLI 持久会话：以 DSH 原生后台任务启动、完成走原生通知、取结果、续聊、停止。"
+      }
+    ]
+  }
+}

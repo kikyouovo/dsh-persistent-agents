@@ -1,0 +1,41 @@
+{
+  "name": "dsh-persistent-agents",
+  "version": "0.3.0",
+  "description": "Claude Code / Codex CLI 持久会话的 DSH 工具：以 DSH 原生后台任务启动、完成走原生通知、取结果、续聊、停止。",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "claude-code",
+    "codex",
+    "persistent-session"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kikyouovo/dsh-persistent-agents.git"
+  },
+  "main": "lib/index.js",
+  "exports": {
+    ".": {
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "lib",
+    "python",
+    "cordis.patch.yml",
+    "dsh-plugin.json",
+    "README.md",
+    "LICENSE"
+  ]
+}
